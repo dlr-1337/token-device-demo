@@ -1,0 +1,59 @@
+package com.example.tokendevicedemo.auth;
+
+import com.example.tokendevicedemo.device.DeviceRecord;
+import com.example.tokendevicedemo.device.DeviceService;
+import com.example.tokendevicedemo.security.JwtService;
+import com.example.tokendevicedemo.totp.TotpService;
+import com.example.tokendevicedemo.user.DemoUserService;
+import org.springframework.stereotype.Service;
+
+@Service
+public class AuthService {
+
+    private final DemoUserService demoUserService;
+    private final DeviceService deviceService;
+    private final TotpService totpService;
+    private final JwtService jwtService;
+
+    public AuthService(
+            DemoUserService demoUserService,
+            DeviceService deviceService,
+            TotpService totpService,
+            JwtService jwtService
+    ) {
+        this.demoUserService = demoUserService;
+        this.deviceService = deviceService;
+        this.totpService = totpService;
+        this.jwtService = jwtService;
+    }
+
+    public VerifyTotpResponse verifyTotp(VerifyTotpRequest request) {
+        demoUserService.requireDemoUser(request.username());
+
+        DeviceRecord device = deviceService.requireDevice(request.deviceId());
+        if (!device.getUsername().equals(request.username())) {
+            throw new IllegalArgumentException("Dispositivo nao pertence ao usuario informado.");
+        }
+        if (device.isRevoked()) {
+            throw new IllegalArgumentException("Dispositivo revogado. Codigos futuros desse autenticador serao rejeitados.");
+        }
+
+        TotpService.VerificationResult result = totpService.verify(device.getSecretBase32(), request.code());
+        if (!result.valid()) {
+            throw new IllegalArgumentException("Codigo invalido, expirado, reutilizado ou dispositivo revogado.");
+        }
+
+        if (result.timeStep().equals(device.getLastUsedTimeStep())) {
+            throw new IllegalArgumentException("Este codigo TOTP ja foi usado nesta janela de 30 segundos.");
+        }
+
+        device.markTimeStepUsed(result.timeStep());
+        String jwt = jwtService.generateToken(request.username(), request.deviceId());
+        return new VerifyTotpResponse(
+                jwt,
+                "Bearer",
+                jwtService.getExpirationSeconds(),
+                "TOTP validado. JWT emitido com sucesso."
+        );
+    }
+}

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TokenDemo | Tokens e dispositivos</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+    <div>
+        <p class="eyebrow">Demonstração acadêmica</p>
+        <h1>Tokens e autenticação por dispositivos</h1>
+        <p class="lead">Uma conta fixa, um autenticador TOTP e um JWT curto para visualizar o fluxo completo.</p>
+    </div>
+    <div class="flow" aria-label="Fluxo da demonstração">
+        <span>1. QR Code</span>
+        <strong>&rarr;</strong>
+        <span>2. TOTP</span>
+        <strong>&rarr;</strong>
+        <span>3. JWT</span>
+        <strong>&rarr;</strong>
+        <span>4. Rota protegida</span>
+        <strong>&rarr;</strong>
+        <span>5. Revogação</span>
+    </div>
+</header>
+
+<main class="workspace">
+    <section class="panel section-enroll">
+        <div class="panel-header">
+            <div>
+                <p class="step">Seção 1</p>
+                <h2>Vincular dispositivo</h2>
+            </div>
+            <span class="badge">Público</span>
+        </div>
+
+        <div class="explain">
+            <strong>O que está acontecendo?</strong>
+            <p>Este QR Code carrega o segredo compartilhado entre servidor e app autenticador.</p>
+        </div>
+
+        <label>
+            Username
+            <input id="enrollUsername" value="otavio" autocomplete="off">
+        </label>
+        <label>
+            Nome do dispositivo
+            <input id="deviceName" value="Celular do Otávio" autocomplete="off">
+        </label>
+        <button id="enrollButton">Gerar QR Code</button>
+
+        <div class="qr-area">
+            <img id="qrCode" alt="QR Code TOTP" hidden>
+            <div class="placeholder" id="qrPlaceholder">QR Code aparecerá aqui</div>
+        </div>
+
+        <dl class="facts">
+            <div>
+                <dt>secretBase32</dt>
+                <dd id="secretOutput">-</dd>
+            </div>
+            <div>
+                <dt>deviceId</dt>
+                <dd id="deviceIdOutput">-</dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="panel section-verify">
+        <div class="panel-header">
+            <div>
+                <p class="step">Seção 2</p>
+                <h2>Validar TOTP</h2>
+            </div>
+            <span class="badge">Público</span>
+        </div>
+
+        <div class="explain">
+            <strong>O que está acontecendo?</strong>
+            <p>O servidor recalcula o TOTP com o segredo salvo e só então emite um JWT de 10 minutos.</p>
+        </div>
+
+        <label>
+            deviceId
+            <input id="verifyDeviceId" autocomplete="off" placeholder="Gerado na seção 1">
+        </label>
+        <label>
+            Código TOTP
+            <input id="totpCode" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code">
+        </label>
+        <label class="checkbox">
+            <input id="trustDevice" type="checkbox" checked>
+            Confiar neste dispositivo
+        </label>
+        <button id="verifyButton">Validar TOTP e gerar JWT</button>
+
+        <div class="message" id="authMessage" hidden></div>
+
+        <div class="jwt-box">
+            <h3>JWT completo</h3>
+            <pre id="jwtOutput">Aguardando validação TOTP.</pre>
+        </div>
+
+        <div class="jwt-grid">
+            <article>
+                <h3>Header</h3>
+                <pre id="jwtHeader">{}</pre>
+            </article>
+            <article>
+                <h3>Payload</h3>
+                <pre id="jwtPayload">{}</pre>
+            </article>
+            <article>
+                <h3>Signature</h3>
+                <pre id="jwtSignature">-</pre>
+            </article>
+        </div>
+        <p class="expiry" id="jwtExpiry">Expiração: -</p>
+    </section>
+
+    <section class="panel section-protected">
+        <div class="panel-header">
+            <div>
+                <p class="step">Seção 3</p>
+                <h2>Acessar rota protegida</h2>
+            </div>
+            <span class="badge badge-secure">JWT</span>
+        </div>
+
+        <div class="explain">
+            <strong>O que está acontecendo?</strong>
+            <p>Aqui o TOTP já não é enviado. O acesso é mantido pelo JWT.</p>
+        </div>
+
+        <button id="meButton">Acessar /api/me com JWT</button>
+        <pre class="response-box" id="meOutput">Resposta da rota protegida aparecerá aqui.</pre>
+    </section>
+
+    <section class="panel section-devices">
+        <div class="panel-header">
+            <div>
+                <p class="step">Seção 4</p>
+                <h2>Dispositivos e revogação</h2>
+            </div>
+            <span class="badge badge-warn">Revogação</span>
+        </div>
+
+        <div class="explain">
+            <strong>O que está acontecendo?</strong>
+            <p>Revogar corta novos logins daquele autenticador, mesmo que ele continue gerando códigos.</p>
+        </div>
+
+        <button id="listButton">Listar dispositivos</button>
+        <div class="message" id="deviceMessage" hidden></div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>deviceId</th>
+                    <th>deviceName</th>
+                    <th>createdAt</th>
+                    <th>revoked</th>
+                    <th>lastUsedTimeStep</th>
+                    <th>Ação</th>
+                </tr>
+                </thead>
+                <tbody id="devicesTable">
+                <tr>
+                    <td colspan="6">Nenhum dispositivo listado ainda.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>

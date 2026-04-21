@@ -1,0 +1,9 @@
+server:
+  error:
+    include-stacktrace: never
+
+token-demo:
+  issuer: TokenDemo
+  jwt-expiration-seconds: 600
+  # Chave fixa apenas para demonstração. Em produção, usar variável de ambiente ou cofre de segredo.
+  jwt-secret-base64: VG9rZW5EZW1vLUpXVC1IUzI1Ni1jaGF2ZS1kaWRhdGljYS1maXhhLXBhcGVyLWNvZGUtMjAyNi1zZWdyZWRvLXN1ZmljaWVudGU=
