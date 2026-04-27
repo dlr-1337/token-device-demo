@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TokenDemo | Autenticador TOTP didático</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" defer></script>
+    <script src="/totp.js" defer></script>
+</head>
+<body>
+<header class="topbar totp-topbar">
+    <div>
+        <p class="eyebrow">Autenticador didático</p>
+        <h1>Gerador TOTP no navegador</h1>
+        <p class="lead">Cole ou envie a imagem do QR Code para simular um app autenticador e gerar o código localmente.</p>
+        <p class="page-link"><a href="/">Voltar para a demo principal</a></p>
+    </div>
+    <div class="flow" aria-label="Fluxo do autenticador didático">
+        <span>1. Colar QR</span>
+        <strong>&rarr;</strong>
+        <span>2. Ler otpauth</span>
+        <strong>&rarr;</strong>
+        <span>3. Extrair segredo</span>
+        <strong>&rarr;</strong>
+        <span>4. Gerar TOTP</span>
+    </div>
+</header>
+
+<main class="workspace totp-workspace">
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <p class="step">Entrada</p>
+                <h2>QR Code do dispositivo</h2>
+            </div>
+            <span class="badge">Local</span>
+        </div>
+
+        <div class="explain">
+            <strong>O que está acontecendo?</strong>
+            <p>A leitura do QR usa jsQR via CDN. O cálculo TOTP acontece localmente no navegador com Web Crypto.</p>
+        </div>
+
+        <label>
+            Selecionar imagem do QR Code
+            <input id="qrFile" type="file" accept="image/*">
+        </label>
+
+        <div id="pasteZone" class="paste-zone" tabindex="0">
+            <strong>Cole a imagem aqui</strong>
+            <span>Use Ctrl+V depois de copiar ou tirar print do QR Code.</span>
+        </div>
+
+        <div class="message" id="totpMessage" hidden></div>
+
+        <div class="qr-preview">
+            <img id="qrPreview" alt="QR Code carregado" hidden>
+            <canvas id="qrCanvas" hidden></canvas>
+            <div class="placeholder" id="qrPreviewPlaceholder">A imagem lida aparecerá aqui.</div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <p class="step">Código</p>
+                <h2>TOTP atual</h2>
+            </div>
+            <span class="badge badge-secure">30s</span>
+        </div>
+
+        <div class="totp-code" id="totpCodeOutput">------</div>
+        <button id="copyTotpButton" disabled>Copiar código</button>
+
+        <div class="totp-timer">
+            <div class="totp-timer-bar" id="totpTimerBar"></div>
+        </div>
+        <p class="expiry" id="totpTimerText">Aguardando QR Code.</p>
+
+        <div class="jwt-box">
+            <h3>URI lida do QR Code</h3>
+            <pre id="otpauthOutput">Nenhum QR Code lido ainda.</pre>
+        </div>
+
+        <dl class="facts totp-facts">
+            <div>
+                <dt>Conta</dt>
+                <dd id="totpLabel">-</dd>
+            </div>
+            <div>
+                <dt>Issuer</dt>
+                <dd id="totpIssuer">-</dd>
+            </div>
+            <div>
+                <dt>Algoritmo</dt>
+                <dd id="totpAlgorithm">-</dd>
+            </div>
+            <div>
+                <dt>Dígitos</dt>
+                <dd id="totpDigits">-</dd>
+            </div>
+            <div>
+                <dt>Período</dt>
+                <dd id="totpPeriod">-</dd>
+            </div>
+            <div>
+                <dt>Secret Base32</dt>
+                <dd id="totpSecret">-</dd>
+            </div>
+        </dl>
+    </section>
+</main>
+</body>
+</html>

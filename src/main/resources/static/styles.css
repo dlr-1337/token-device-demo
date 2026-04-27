@@ -70,6 +70,20 @@ h1 {
     line-height: 1.55;
 }
 
+.page-link {
+    margin: 16px 0 0;
+}
+
+.page-link a {
+    color: var(--accent-dark);
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.page-link a:hover {
+    text-decoration: underline;
+}
+
 .flow {
     display: flex;
     flex-wrap: wrap;
@@ -328,6 +342,60 @@ button:disabled {
     font-size: 0.96rem;
 }
 
+.jwt-legend {
+    margin-bottom: 10px;
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+
+.jwt-token {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    color: var(--code);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    font-family: "Cascadia Mono", "Fira Code", ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.82rem;
+    line-height: 1.55;
+}
+
+.jwt-empty {
+    color: var(--muted);
+    font-weight: 700;
+}
+
+.jwt-part {
+    border-radius: 6px;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+}
+
+.jwt-header-part {
+    background: #e3f2ea;
+    border-color: #b8dcc9;
+    color: #13533e;
+}
+
+.jwt-payload-part {
+    background: #e9edf6;
+    border-color: #c6d0ea;
+    color: #354b7d;
+}
+
+.jwt-signature-part {
+    background: #f7e9df;
+    border-color: #e4c3ae;
+    color: #8e431f;
+}
+
+.jwt-dot {
+    color: var(--muted);
+    font-weight: 900;
+}
+
 pre {
     margin: 0;
     color: var(--code);
@@ -390,6 +458,90 @@ td button {
 td button:hover {
     background: #8e431f;
     box-shadow: 0 8px 18px rgba(178, 87, 40, 0.18);
+}
+
+.totp-topbar {
+    align-items: start;
+}
+
+.totp-workspace {
+    grid-template-columns: minmax(320px, 0.9fr) minmax(320px, 1.1fr);
+}
+
+.paste-zone {
+    display: grid;
+    gap: 7px;
+    min-height: 118px;
+    place-items: center;
+    padding: 20px;
+    border: 1px dashed #b9c8bf;
+    border-radius: 8px;
+    background: #fbfcfb;
+    color: var(--muted);
+    text-align: center;
+    cursor: text;
+}
+
+.paste-zone:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(31, 122, 91, 0.12);
+    outline: none;
+}
+
+.paste-zone strong {
+    color: var(--ink);
+}
+
+.qr-preview {
+    display: grid;
+    place-items: center;
+    min-height: 300px;
+    margin-top: 18px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface-soft);
+    overflow: hidden;
+}
+
+.qr-preview img {
+    max-width: min(360px, 88vw);
+    max-height: 300px;
+    object-fit: contain;
+}
+
+.totp-code {
+    margin: 10px 0 14px;
+    border-radius: 8px;
+    border: 1px solid #b8dcc9;
+    background: #e3f2ea;
+    color: var(--accent-dark);
+    font-family: "Cascadia Mono", "Fira Code", ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: clamp(2.6rem, 7vw, 5.4rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0;
+    padding: 22px;
+    text-align: center;
+}
+
+.totp-timer {
+    height: 12px;
+    margin-top: 18px;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    overflow: hidden;
+}
+
+.totp-timer-bar {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+    transition: width 180ms linear;
+}
+
+.totp-facts {
+    margin-top: 16px;
 }
 
 @media (max-width: 980px) {

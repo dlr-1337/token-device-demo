@@ -33,6 +33,7 @@ public class JwtService {
         Instant expiresAt = now.plusSeconds(expirationSeconds);
 
         // O JWT representa a sessao autenticada depois que a posse do dispositivo foi comprovada.
+        // As claims guardam quem autenticou, por qual dispositivo e por quanto tempo.
         return Jwts.builder()
                 .issuer(issuer)
                 .subject(username)
@@ -70,6 +71,7 @@ public class JwtService {
     }
 
     private Claims claims(String token) {
+        // Se assinatura, issuer ou expiracao falharem, a biblioteca lanca excecao.
         return Jwts.parser()
                 .verifyWith(key)
                 .requireIssuer(issuer)

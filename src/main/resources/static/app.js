@@ -1,3 +1,4 @@
+// Demo local: o JWT fica apenas em memoria e some ao recarregar a pagina.
 let accessToken = null;
 let currentDeviceId = null;
 
@@ -38,6 +39,7 @@ async function enrollDevice() {
     clearMessage(elements.authMessage);
 
     try {
+        // Primeiro passo: pedir ao backend um segredo TOTP e um QR Code para vincular o app.
         const data = await requestJson("/api/devices/enroll", {
             method: "POST",
             body: {
@@ -65,6 +67,7 @@ async function verifyTotp() {
     setLoading(elements.verifyButton, true);
 
     try {
+        // O codigo TOTP comprova a posse do dispositivo autenticador naquele instante.
         const data = await requestJson("/api/auth/verify-totp", {
             method: "POST",
             body: {
@@ -75,6 +78,7 @@ async function verifyTotp() {
             }
         });
 
+        // Depois da validacao TOTP, o JWT vira a credencial temporaria da sessao.
         accessToken = data.accessToken;
         currentDeviceId = elements.verifyDeviceId.value.trim();
         renderJwt(accessToken);
@@ -94,6 +98,7 @@ async function accessProtectedRoute() {
 
     setLoading(elements.meButton, true);
     try {
+        // Nesta chamada o TOTP nao vai junto; quem autoriza e o Bearer token.
         const data = await requestJson("/api/me", {
             headers: authHeaders()
         });
@@ -136,6 +141,7 @@ async function revokeDevice(deviceId) {
             method: "POST",
             headers: authHeaders()
         });
+        // Revogar afeta novas autenticacoes TOTP daquele deviceId.
         showMessage(elements.deviceMessage, data.message);
         await listDevices();
     } catch (error) {
@@ -167,11 +173,19 @@ async function requestJson(url, options = {}) {
 }
 
 function renderJwt(token) {
+    // Decodificacao didatica: mostra as partes do JWT, mas a validacao real fica no backend.
     const parts = token.split(".");
     const header = decodeJwtPart(parts[0]);
     const payload = decodeJwtPart(parts[1]);
 
-    elements.jwtOutput.textContent = token;
+    elements.jwtOutput.classList.remove("jwt-empty");
+    elements.jwtOutput.innerHTML = `
+        <span class="jwt-part jwt-header-part" title="Header">${escapeHtml(parts[0])}</span>
+        <span class="jwt-dot">.</span>
+        <span class="jwt-part jwt-payload-part" title="Payload">${escapeHtml(parts[1])}</span>
+        <span class="jwt-dot">.</span>
+        <span class="jwt-part jwt-signature-part" title="Signature">${escapeHtml(parts[2] || "")}</span>
+    `;
     elements.jwtHeader.textContent = JSON.stringify(header, null, 2);
     elements.jwtPayload.textContent = JSON.stringify(payload, null, 2);
     elements.jwtSignature.textContent = parts[2] || "-";
@@ -221,6 +235,7 @@ function renderDevices(devices) {
 }
 
 function authHeaders() {
+    // Formato esperado pelo filtro JWT do Spring: Authorization: Bearer <token>.
     return {
         "Authorization": `Bearer ${accessToken}`
     };

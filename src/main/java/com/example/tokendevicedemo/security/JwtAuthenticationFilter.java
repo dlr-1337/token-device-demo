@@ -38,6 +38,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String token = authorization.substring(7);
         try {
+            // Token valido vira Authentication no contexto do Spring Security.
             JwtAuthentication jwt = new JwtAuthentication(
                     jwtService.getUsername(token),
                     jwtService.getDeviceId(token),
@@ -49,6 +50,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             SecurityContextHolder.getContext().setAuthentication(authentication);
             filterChain.doFilter(request, response);
         } catch (RuntimeException ex) {
+            // Qualquer falha no JWT limpa o contexto e encerra com 401.
             SecurityContextHolder.clearContext();
             writeUnauthorized(response);
         }

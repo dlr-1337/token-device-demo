@@ -23,15 +23,20 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // Rotas publicas: tela, enrollment e validacao TOTP inicial.
                         .requestMatchers(
                                 "/",
                                 "/index.html",
+                                "/totp",
+                                "/totp.html",
+                                "/totp.js",
                                 "/styles.css",
                                 "/app.js",
                                 "/api/devices/enroll",
                                 "/api/auth/verify-totp",
                                 "/api/demo/status"
                         ).permitAll()
+                        // Daqui para frente, a requisicao precisa trazer JWT Bearer valido.
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(exceptions -> exceptions.authenticationEntryPoint((request, response, ex) -> {
@@ -41,6 +46,7 @@ public class SecurityConfig {
                             {"status":401,"error":"JWT ausente, invalido ou expirado.","message":"Envie Authorization: Bearer <jwt>."}
                             """);
                 }))
+                // O filtro proprio valida JWT antes dos filtros padrao de login por usuario/senha.
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
