@@ -29,13 +29,16 @@ public class DeviceService {
     }
 
     public EnrollDeviceResponse enroll(String username, String deviceName) {
+        // A demo aceita apenas a conta fixa para manter o foco em posse do dispositivo.
         demoUserService.requireDemoUser(username);
 
+        // O segredo e compartilhado com o app autenticador via QR Code e tambem salvo no servidor.
         String secret = base32Service.generateSecret();
         String deviceId = UUID.randomUUID().toString();
         DeviceRecord device = new DeviceRecord(deviceId, username, deviceName, secret, Instant.now());
         deviceRepository.save(device);
 
+        // A URI otpauth e o formato entendido por Google Authenticator, 2FAS, Authy etc.
         String otpauthUri = qrCodeService.buildOtpAuthUri(username, secret);
         String qrCodeDataUri = qrCodeService.toQrCodeDataUri(otpauthUri);
 
@@ -58,6 +61,7 @@ public class DeviceService {
 
     public RevokeDeviceResponse revoke(String deviceId) {
         DeviceRecord device = requireDevice(deviceId);
+        // Revogar bloqueia novos logins TOTP, mesmo que o app ainda gere codigos.
         device.revoke();
         return new RevokeDeviceResponse(
                 device.getDeviceId(),

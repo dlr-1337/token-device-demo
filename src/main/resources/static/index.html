@@ -12,6 +12,7 @@
         <p class="eyebrow">Demonstração acadêmica</p>
         <h1>Tokens e autenticação por dispositivos</h1>
         <p class="lead">Uma conta fixa, um autenticador TOTP e um JWT curto para visualizar o fluxo completo.</p>
+        <p class="page-link"><a href="/totp" target="_blank" rel="noopener">Abrir autenticador didático /totp</a></p>
     </div>
     <div class="flow" aria-label="Fluxo da demonstração">
         <span>1. QR Code</span>
@@ -100,7 +101,8 @@
 
         <div class="jwt-box">
             <h3>JWT completo</h3>
-            <pre id="jwtOutput">Aguardando validação TOTP.</pre>
+            <p class="jwt-legend">Formato: header.payload.signature</p>
+            <div id="jwtOutput" class="jwt-token jwt-empty">Aguardando validação TOTP.</div>
         </div>
 
         <div class="jwt-grid">

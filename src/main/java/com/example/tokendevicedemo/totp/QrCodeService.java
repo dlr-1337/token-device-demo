@@ -33,6 +33,7 @@ public class QrCodeService {
 
     public String toQrCodeDataUri(String text) {
         try {
+            // Data URI permite o frontend exibir o PNG diretamente, sem criar arquivo temporario.
             QRCodeWriter qrCodeWriter = new QRCodeWriter();
             BitMatrix matrix = qrCodeWriter.encode(text, BarcodeFormat.QR_CODE, 260, 260);
             ByteArrayOutputStream out = new ByteArrayOutputStream();

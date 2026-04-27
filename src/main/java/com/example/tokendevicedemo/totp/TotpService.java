@@ -21,6 +21,7 @@ public class TotpService {
     }
 
     public long currentTimeStep() {
+        // TOTP troca o contador do HOTP por uma janela de tempo de 30 segundos.
         return System.currentTimeMillis() / 1000 / TIME_STEP_SECONDS;
     }
 
@@ -30,6 +31,7 @@ public class TotpService {
         }
 
         long currentStep = currentTimeStep();
+        // A tolerancia de +/-1 janela reduz falhas por pequena diferenca de relogio.
         for (long step = currentStep - 1; step <= currentStep + 1; step++) {
             String expected = generateCode(secretBase32, step);
             if (constantTimeEquals(expected, code)) {
@@ -54,6 +56,7 @@ public class TotpService {
             mac.init(new SecretKeySpec(key, "HmacSHA1"));
             byte[] hash = mac.doFinal(counter);
 
+            // Truncamento dinamico da RFC 4226: escolhe 4 bytes dentro do HMAC.
             int offset = hash[hash.length - 1] & 0x0F;
             int binary = ((hash[offset] & 0x7F) << 24)
                     | ((hash[offset + 1] & 0xFF) << 16)
@@ -68,6 +71,7 @@ public class TotpService {
     }
 
     private boolean constantTimeEquals(String expected, String actual) {
+        // Evita que o tempo de comparacao entregue qual prefixo do codigo estava correto.
         if (actual == null || expected.length() != actual.length()) {
             return false;
         }

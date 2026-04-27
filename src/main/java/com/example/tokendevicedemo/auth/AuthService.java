@@ -28,6 +28,7 @@ public class AuthService {
     }
 
     public VerifyTotpResponse verifyTotp(VerifyTotpRequest request) {
+        // A ordem das validacoes deixa claro onde a autenticacao pode falhar.
         demoUserService.requireDemoUser(request.username());
 
         DeviceRecord device = deviceService.requireDevice(request.deviceId());
@@ -38,16 +39,19 @@ public class AuthService {
             throw new IllegalArgumentException("Dispositivo revogado. Codigos futuros desse autenticador serao rejeitados.");
         }
 
+        // O servidor recalcula o TOTP esperado a partir do segredo salvo no dispositivo.
         TotpService.VerificationResult result = totpService.verify(device.getSecretBase32(), request.code());
         if (!result.valid()) {
             throw new IllegalArgumentException("Codigo invalido, expirado, reutilizado ou dispositivo revogado.");
         }
 
+        // Evita replay: um codigo ja aceito nao deve abrir outra sessao na mesma janela.
         if (result.timeStep().equals(device.getLastUsedTimeStep())) {
             throw new IllegalArgumentException("Este codigo TOTP ja foi usado nesta janela de 30 segundos.");
         }
 
         device.markTimeStepUsed(result.timeStep());
+        // Depois da prova de posse do dispositivo, o JWT representa a sessao autenticada.
         String jwt = jwtService.generateToken(request.username(), request.deviceId());
         return new VerifyTotpResponse(
                 jwt,

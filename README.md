@@ -65,6 +65,10 @@ http://localhost:8080
 10. Revogar o dispositivo.
 11. Tentar validar novamente com codigo do dispositivo revogado e mostrar a falha.
 
+## Autenticador didatico no navegador
+
+A pagina `/totp` simula um app autenticador para fins didaticos. Ela le uma imagem do QR Code usando `jsQR` via CDN e calcula o TOTP localmente no navegador com Web Crypto.
+
 ## Fluxo da arquitetura
 
 ```text
